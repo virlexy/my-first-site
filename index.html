@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Александра Витальевна — Портфолио</title>
+<title>Александра Мохова — Портфолио</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
 <style>
   /* ===== CSS ===== */
@@ -131,14 +131,13 @@
     height: 200px;
     border-radius: 50%;
     object-fit: cover;
-    object-position: center 30%;
+    object-position: center 60%;
     display: block;
     margin: 0 auto 28px;
     border: 4px solid var(--card);
     box-shadow: 0 12px 32px color-mix(in srgb, var(--accent) 35%, transparent);
     animation: fadeIn 0.8s ease both;
     transition: transform 0.4s ease, box-shadow 0.4s ease;
-    cursor: pointer;
   }
 
   .hero-photo:hover {
@@ -448,47 +447,178 @@
       transition-duration: 0.01ms !important;
     }
   }
+  nav { position: sticky; gap: 12px; flex-wrap: wrap; }
+  .logo { color: var(--text); text-decoration: none; }
+  .section-links { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+  .section-links a { color: var(--text); text-underline-offset: 4px; }
+  section, #top { scroll-margin-top: 110px; }
+  .hero { min-height: 75vh; padding-top: 60px; }
+  .hero h1 span { color: var(--text); }
+  .btn-primary { background: var(--text); color: var(--bg); }
+  .project-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 24px; margin-top: 28px; }
+  .project-grid .project-card { width: 100%; max-width: none; margin: 0; }
+  .project-preview { display: block; border-bottom: 1px solid var(--border); }
+  .project-preview img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: center top; }
+  .project-preview:focus-visible { outline: 3px solid var(--text); outline-offset: -3px; }
+  .project-detail { margin-top: 12px; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; list-style: none; }
+  .project-action { display: inline-flex; margin-top: 16px; }
+  .project-action:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+  .project-actions { display: flex; flex-wrap: wrap; column-gap: 8px; }
+  .skills-list { display: grid; gap: 14px; max-width: 800px; margin: 24px auto 0; padding: 24px 24px 24px 44px; background: var(--card); border: 1px solid var(--border); border-radius: 20px; }
+  .about-box, .card, .project-card { opacity: 1; transform: none; }
+  .will-reveal { opacity: 0; transform: translateY(20px); }
+  .will-reveal.visible { opacity: 1; transform: none; }
+  @media (max-width: 640px) {
+    .section-links { order: 3; width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
 </style>
 </head>
 <body>
 
 <!-- ============ НАВИГАЦИЯ ============ -->
 <nav>
-  <div class="logo">Александра Мохова</div>
+    <a class="logo" href="#top">Александра Мохова</a>
+  <div class="section-links">
+    <a href="#about">Обо мне</a>
+    <a href="#projects">Проекты</a>
+    <a href="#contacts">Ссылки</a>
+  </div>
   <div class="nav-actions">
     <button class="theme-btn" id="themeToggle" aria-label="Переключить тему">🌙</button>
   </div>
 </nav>
 
 <!-- ============ ПЕРВЫЙ ЭКРАН ============ -->
-<header class="hero">
-<img src="photo.jpg" alt="Александра Мохова" class="hero-photo">
+<header class="hero" id="top">
+  <img class="hero-photo" src="avatar.png" alt="Портрет Александры Моховой" width="200" height="200">
   <div class="hero-content">
-    <div class="badge">✦ Портфолио</div>
+    
     <h1>Привет, я <span>Александра Мохова</span></h1>
     <p class="subtitle">AI | Web Development | Creative Technology</p>
     <p class="about-short">
-      Начинающий AI-специалист, который превращает интерес к технологиям в реальные проекты
+      Изучаю веб-разработку и возможности искусственного интеллекта. Здесь собраны мои проекты и цели.
     </p>
     <div class="hero-buttons">
-      <button class="btn btn-primary" id="projectsBtn">Мои проекты →</button>
-      <a href="#contacts" class="btn btn-ghost">Связаться со мной</a>
+      <a class="btn btn-primary" href="#projects">Мои проекты →</a>
+      <a href="#contacts" class="btn btn-ghost">Мои ссылки</a>
     </div>
   </div>
 </header>
 
 <!-- ============ ОБО МНЕ ============ -->
+<main>
 <section id="about">
   <h2 class="section-title">Обо мне</h2>
-  <p class="section-sub">Немного о том, кто я и чем живу</p>
+  
   <div class="about-box">
-    Меня зовут <strong>Саша</strong>, и я начинающий специалист в сфере искусcтвенного интеллекта и современных цифровых технологий. Изучаю возможности ИИ, работаю с нейросетями и постепенно развиваю навыки в области разработки и цифровых решений. Для меня важны любознательность, системный подход и желание становиться лучше с каждым новым проектом.
+    Меня зовут <strong>Саша</strong>. На курсе AI Level UP изучаю веб-разработку и применяю ИИ в учебных проектах. Мне интересно придумывать интерфейсы и превращать повседневные задачи в небольшие приложения, например трекер привычек или сервис подбора фильмов.
   </div>
 </section>
 
-<!-- ============ ЧТО Я ХОЧУ НАУЧИТЬСЯ СОЗДАВАТЬ ============ -->
 <section id="skills">
-  <h2 class="section-title">Что я хочу научиться создавать</h2>
+  <h2 class="section-title">Навыки</h2>
+  <ul class="skills-list">
+    <li><strong>HTML</strong> — структура страницы и навигация по разделам.</li>
+    <li><strong>CSS</strong> — адаптивная вёрстка, цветовые темы и анимации.</li>
+    <li><strong>JavaScript, JSON и localStorage</strong> — игровая логика и сохранение прогресса в браузере.</li>
+    <li><strong>Google Apps Script, Google Таблицы и Telegram Bot API</strong> — общий список привычек и задач для сайта и бота.</li>
+    <li><strong>Python, Streamlit и requests</strong> — веб-интерфейс и запросы к API фильмов.</li>
+  </ul>
+</section>
+<section id="projects">
+  <h2 class="section-title">Мои проекты</h2>
+  <div class="project-grid">
+    <article class="project-card">
+      <a class="project-preview" href="first-site.png" aria-label="Открыть скриншот первого сайта">
+        <img src="first-site.png" alt="Главный экран первого сайта с портретом, приветствием и кнопкой «Мои проекты»" loading="lazy">
+      </a>
+      <div class="project-body">
+        <h3>Мой первый сайт</h3>
+        <p>Персональная страница с разделом обо мне, ссылками и карточкой проекта. На ней можно переключать светлую и тёмную темы, а выбор сохраняется при повторном открытии.</p>
+        <ul class="tags" aria-label="Технологии"><li class="tag">HTML</li><li class="tag">CSS</li><li class="tag">JavaScript</li></ul>
+        <p class="project-detail"><strong>Чему научилась.</strong> Запускать и редактировать HTML-страницу, задавать ИИ требования и публиковать сайт.</p>
+        <p><strong>Что сделала сама.</strong> Подобрала палитру, переписала тексты и добавила фотографию с анимацией.</p>
+        <a class="btn btn-ghost project-action" href="first-site-original.html" download>Скачать исходный HTML</a>
+      </div>
+    </article>
+    <article class="project-card">
+      <a class="project-preview" href="word-game.png" aria-label="Открыть скриншот игры «Угадай слово»">
+        <img src="word-game.png" alt="Игровое поле с буквами, найденными словами, очками и таймером" loading="lazy">
+      </a>
+      <div class="project-body">
+        <h3>Угадай слово</h3>
+        <p>Браузерная игра, в которой нужно найти слова в сетке букв до конца раунда. Найденные слова подсвечиваются, а на экране отображаются очки, жизни и оставшееся время.</p>
+        <ul class="tags" aria-label="Технологии"><li class="tag">HTML</li><li class="tag">CSS</li><li class="tag">JavaScript</li></ul>
+        <p class="project-detail"><strong>Чему научилась.</strong> Обрабатывать нажатия, проверять выбранные буквы и искать ошибки в консоли браузера.</p>
+        <p><strong>Что сделала сама.</strong> Добавила таймер на 60 секунд, индикатор прогресса, звук и туман, который скрывает часть поля при одной оставшейся жизни.</p>
+        <div class="project-actions">
+          <a class="btn btn-primary project-action" href="word-game.html">Играть</a>
+          <a class="btn btn-ghost project-action" href="word-game.html" download>Скачать исходный код</a>
+        </div>
+      </div>
+    </article>
+    <article class="project-card">
+      <a class="project-preview" href="slowly.png" aria-label="Открыть скриншот Slowly">
+        <img src="slowly.png" alt="Slowly с выполненной привычкой, очками опыта и уровнем" loading="lazy">
+      </a>
+      <div class="project-body">
+        <h3>Slowly — Habit RPG</h3>
+        <p>Трекер привычек с очками опыта и уровнями. За выполненную привычку начисляется XP, а прогресс сохраняется в браузере.</p>
+        <ul class="tags" aria-label="Технологии"><li class="tag">JavaScript</li><li class="tag">JSON</li><li class="tag">localStorage</li></ul>
+        <p class="project-detail"><strong>Чему научилась.</strong> Пересчитывать прогресс и сохранять список привычек и отметки в браузере.</p>
+        <p><strong>Что добавлено.</strong> Настройка XP за привычку, уровни и возможность отменить отметку о выполнении.</p>
+        <div class="project-actions">
+          <a class="btn btn-primary project-action" href="slowly.html">Открыть демо</a>
+          <a class="btn btn-ghost project-action" href="slowly.html" download>Скачать исходный код</a>
+        </div>
+      </div>
+    </article>
+    <article class="project-card">
+      <a class="project-preview" href="smart-tracker.png" aria-label="Открыть скриншот Smart Tracker">
+        <img src="smart-tracker.png" alt="Веб-версия Smart Tracker с дневным прогрессом и списком привычек и задач" loading="lazy">
+      </a>
+      <div class="project-body">
+        <h3>Telegram Smart Tracker</h3>
+        <p>Трекер привычек и задач с Telegram-ботом и веб-интерфейсом. На скриншоте показана веб-версия, где можно отмечать выполненные дела и смотреть дневной прогресс.</p>
+        <ul class="tags" aria-label="Технологии"><li class="tag">Google Apps Script</li><li class="tag">Google Sheets</li><li class="tag">Telegram Bot API</li></ul>
+        <p class="project-detail"><strong>Чему научилась.</strong> Связывать веб-интерфейс и Telegram-бота с общей таблицей данных.</p>
+        <p><strong>Что сделала сама.</strong> Добавила индикатор дневного прогресса, обновление списка и статистику за семь дней.</p>
+        <div class="project-actions">
+          <a class="btn btn-primary project-action" href="smart-tracker-demo.html">Открыть демо</a>
+          <a class="btn btn-ghost project-action" href="smart-tracker.zip" download>Скачать исходный код</a>
+        </div>
+      </div>
+    </article>
+    <article class="project-card">
+      <a class="project-preview" href="moviematch.png" aria-label="Открыть скриншот MovieMatch">
+        <img src="moviematch.png" alt="Фильтры MovieMatch и подборка фильмов с постерами" loading="lazy">
+      </a>
+      <div class="project-body">
+        <h3>MovieMatch</h3>
+        <p>Сервис подбирает фильмы по настроению, компании и стране производства. Можно задать минимальный рейтинг, год выпуска и максимальную длительность, а затем посмотреть подборку с постерами.</p>
+        <ul class="tags" aria-label="Технологии"><li class="tag">Python</li><li class="tag">Streamlit</li><li class="tag">requests</li><li class="tag">Kinopoisk Unofficial API</li></ul>
+        <p class="project-detail"><strong>Чему научилась.</strong> Передавать фильтры в запросе к API, обрабатывать ответы и показывать сообщение, если фильмы не найдены.</p>
+        <p><strong>Что добавлено.</strong> Фильтры по стране и длительности, выбор числа рекомендаций и просмотр исходного ответа API.</p>
+        <div class="project-actions">
+          <a class="btn btn-primary project-action" href="https://virlexy-moviematch.streamlit.app/" target="_blank" rel="noopener noreferrer">Открыть демо</a>
+
+          <a class="btn btn-ghost project-action" href="moviematch.zip" download>Скачать исходный код</a>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+<section id="journey">
+  <h2 class="section-title">Мой путь</h2>
+  <div class="about-box">
+    <p>Я начала с персональной страницы и освоила адаптивную вёрстку. В игре «Угадай слово» разобралась с событиями и таймерами, а в Slowly научилась сохранять данные между посещениями. Затем связала веб-интерфейс с Telegram-ботом в Smart Tracker и попробовала получать данные из внешнего API в MovieMatch. Теперь все пять работ собраны в портфолио.</p>
+  </div>
+</section>
+<section id="goals"><h2 class="section-title">Следующие цели</h2>
   <p class="section-sub">Направления, которые меня вдохновляют</p>
 
   <div class="cards">
@@ -510,75 +640,68 @@
   </div>
 </section>
 
-<!-- ============ МОИ ПРОЕКТЫ ============ -->
-<section id="projects">
-  <h2 class="section-title">Реализованные идеи</h2>
-  <p class="section-sub">То, что я уже сделала своими руками</p>
-
-  <div class="project-card">
-    <div class="project-cover">🐾</div>
-    <div class="project-body">
-      <h3>Мой первый сайт</h3>
-      <p>Персональная страница-портфолио, созданная с нуля на HTML, CSS и JavaScript. Адаптивный дизайн, тёмная тема и плавные анимации.</p>
-      <span class="tag">HTML</span>
-      <span class="tag">CSS</span>
-      <span class="tag">JavaScript</span>
-    </div>
-  </div>
-</section>
-
 <!-- ============ КОНТАКТЫ ============ -->
 <section id="contacts" class="contacts">
-  <h2 class="section-title">Контакты</h2>
-  <p class="section-sub">Буду рада знакомству и новым идеям</p>
+  <h2 class="section-title">Мои ссылки</h2>
   <div class="contacts-list">
-<a href="mailto:moxova.alya@mail.com" class="contact-link">✉️ moxova.alya@mail.com</a>
-<a href="https://t.me/virlexy" target="_blank" class="contact-link">💬 virlexy</a>
-    <a href="https://github.com/virlexy" target="_blank" class="contact-link">🐙 GitHub</a>
+    <a href="mailto:moxova.alya@mail.com" class="contact-link">✉️ moxova.alya@mail.com</a>
+    <a href="https://t.me/virlexy" target="_blank" rel="noopener noreferrer" class="contact-link">💬 virlexy</a>
+    <a href="https://github.com/virlexy" target="_blank" rel="noopener noreferrer" class="contact-link">🐙 GitHub</a>
   </div>
 </section>
 
+</main>
 <footer>
   © <span id="year"></span> Александра Мохова. Сделано с ❤️ на HTML, CSS и JavaScript.
 </footer>
 
 <script>
-  /* ============ JAVASCRIPT ============ */
-
-  // 1. Переключение темы
   const themeToggle = document.getElementById('themeToggle');
-  const savedTheme = localStorage.getItem('theme') || 'light';
-  document.documentElement.setAttribute('data-theme', savedTheme);
-  themeToggle.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+  let savedTheme;
+  try {
+    savedTheme = localStorage.getItem('theme');
+  } catch {
+    // Theme changes still work when storage is disabled.
+  }
 
+  function applyTheme(theme) {
+    const isDark = theme === 'dark';
+    document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+    themeToggle.textContent = isDark ? '☀️' : '🌙';
+    themeToggle.setAttribute('aria-label', isDark ? 'Включить светлую тему' : 'Включить тёмную тему');
+  }
+
+  applyTheme(savedTheme);
   themeToggle.addEventListener('click', () => {
-    const current = document.documentElement.getAttribute('data-theme');
-    const next = current === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', next);
-    themeToggle.textContent = next === 'dark' ? '☀️' : '🌙';
-    localStorage.setItem('theme', next);
+    const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(theme);
+    try {
+      localStorage.setItem('theme', theme);
+    } catch {
+      // The selected theme remains active until the page closes.
+    }
   });
 
-  // 2. Кнопка "Мои проекты" — плавная прокрутка
-  document.getElementById('projectsBtn').addEventListener('click', () => {
-    document.getElementById('projects').scrollIntoView({ behavior: 'smooth' });
-  });
-
-  // 3. Анимация появления блоков при прокрутке
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry, i) => {
-      if (entry.isIntersecting) {
-        setTimeout(() => entry.target.classList.add('visible'), i * 100);
-        observer.unobserve(entry.target);
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
       }
-    });
-  }, { threshold: 0.15 });
+    }, { threshold: 0.1 });
 
-  document.querySelectorAll('.card, .about-box, .project-card')
-    .forEach(el => observer.observe(el));
-// 4. Автоматический год в футере
-document.getElementById('year').textContent = new Date().getFullYear();
+    document.querySelectorAll('.card, .about-box, .project-card').forEach(element => {
+      element.classList.add('will-reveal');
+      observer.observe(element);
+    });
+  }
+
+  document.getElementById('year').textContent = new Date().getFullYear();
 </script>
 
 </body>
 </html>
+
+

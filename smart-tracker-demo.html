@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1"><title>Smart Tracker — демо</title>
+  <meta charset="utf-8">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f5eff4; color: #302333; font: 16px system-ui; }
+    main { max-width: 680px; margin: auto; padding: 28px 16px; }
+    section { background: white; padding: 20px; margin: 16px 0; border-radius: 18px; }
+    h1, h2 { margin: 0 0 12px; }
+    form, label { display: flex; gap: 10px; align-items: center; }
+    form { flex-wrap: wrap; }
+    label { padding: 8px 0; overflow-wrap: anywhere; }
+    input[type=text] { flex: 1; min-width: 0; padding: 10px; border: 1px solid #ad98aa; border-radius: 8px; }
+    button { background: #654361; color: white; border: 0; padding: 10px; border-radius: 8px; }
+    progress, textarea { width: 100%; }
+    progress, input { accent-color: #654361; }
+    textarea { margin-top: 12px; min-height: 130px; }
+    .done { text-decoration: line-through; }
+    .stat-row { margin: 12px 0; }
+    .stat-label { display: flex; justify-content: space-between; gap: 12px; }
+    .kind { color: #74576f; font-size: 13px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Smart Tracker</h1><p>Интерактивное демо с примером данных. Изменения действуют до обновления страницы.</p><p><a href="index.html#projects">К проектам</a></p>
+  <p id="status" role="status">Загрузка…</p>
+  <progress id="progress" aria-label="Прогресс за сегодня" max="1" value="0"></progress>
+  <section>
+    <form id="add">
+      <input id="name" type="text" maxlength="150" required placeholder="Новая привычка" aria-label="Название привычки">
+      <select id="type" aria-label="Тип элемента">
+        <option value="HABIT">Привычка</option>
+        <option value="TASK">Задача</option>
+      </select>
+      <input id="dueDate" type="date" aria-label="Срок задачи" hidden>
+      <button>Добавить</button>
+    </form>
+  </section>
+  <section><h2>Сегодня</h2><div id="items"></div><button id="refresh">Обновить список</button></section>
+  <section>
+    <h2>Последние 7 дней</h2>
+    <button id="weekly">Показать статистику</button>
+    <div id="weeklyStats" aria-live="polite"></div>
+  </section>
+  <section>
+    <h2>Экспорт для ИИ</h2>
+    <button id="export">Подготовить анализ</button>
+    <textarea id="output" readonly aria-label="Запрос для ИИ"></textarea>
+  </section>
+</main>
+<script src="smart-tracker-demo.js"></script><script>
+  const byId = id => document.getElementById(id);
+  function run(method, success, ...args) {
+    try {
+      success(demoActions[method](...args));
+    } catch (error) {
+      byId('status').textContent = error.message;
+    }
+  }
+  function render(items) {
+    const container = byId('items');
+    container.replaceChildren();
+    if (!items.length) container.textContent = 'Добавь первую привычку.';
+    for (const item of items) {
+      const row = document.createElement('label');
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = item.done;
+      checkbox.onchange = () => {
+        checkbox.checked = item.done;
+        run('toggleHabit', render, item.id);
+      };
+      row.classList.toggle('done', item.done);
+      const title = document.createElement('span');
+      title.textContent = item.name;
+      const details = document.createElement('span');
+      details.className = 'kind';
+      details.textContent = item.type === 'TASK' ? 'Задача' : 'Привычка';
+      if (item.dueDate) details.textContent += ' · до ' + item.dueDate;
+      row.append(checkbox, title, details);
+      container.append(row);
+    }
+    const habits = items.filter(item => item.type === 'HABIT');
+    const done = habits.filter(item => item.done).length;
+    byId('progress').max = habits.length || 1;
+    byId('progress').value = done;
+    byId('status').textContent = 'Привычки выполнены сегодня: ' + done + ' из ' + habits.length;
+  }
+  byId('add').onsubmit = event => {
+    event.preventDefault();
+    run('addHabit', items => {
+      byId('name').value = '';
+      byId('dueDate').value = '';
+      render(items);
+    }, byId('name').value, byId('type').value, byId('dueDate').value);
+  };
+  byId('type').onchange = () => {
+    byId('dueDate').hidden = byId('type').value !== 'TASK';
+  };
+  byId('refresh').onclick = () => run('getHabits', render);
+  byId('weekly').onclick = () => run('getWeeklyStats', stats => {
+    const container = byId('weeklyStats');
+    container.replaceChildren();
+    if (!stats.length) {
+      container.textContent = 'Пока нет привычек для статистики.';
+      return;
+    }
+    for (const item of stats) {
+      const row = document.createElement('div');
+      row.className = 'stat-row';
+      const label = document.createElement('div');
+      label.className = 'stat-label';
+      const name = document.createElement('span');
+      name.textContent = item.name;
+      const count = document.createElement('span');
+      count.textContent = item.count + '/7';
+      const progress = document.createElement('progress');
+      progress.max = 7;
+      progress.value = item.count;
+      progress.setAttribute('aria-label', item.name + ': ' + item.count + ' из 7 дней');
+      label.append(name, count);
+      row.append(label, progress);
+      container.append(row);
+    }
+  });
+  byId('export').onclick = () => run('exportForAI', text => byId('output').value = text);
+  run('getHabits', render);
+</script>
+</body>
+</html>
+
+

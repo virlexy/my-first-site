@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Угадай слово</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 20px;
+    font-family: Arial, sans-serif;
+    background: #1e2233; color: #eee;
+    display: flex; justify-content: center;
+  }
+  .game { width: 100%; max-width: 400px; text-align: center; }
+  h1 { font-size: 22px; margin: 0 0 12px; }
+
+  .stats {
+    display: flex; justify-content: space-around;
+    background: #2b3050; border-radius: 10px;
+    padding: 10px; margin-bottom: 12px; font-size: 15px;
+  }
+  .stats b { color: #ffd166; }
+
+  #board {
+    display: inline-block;
+    background: #2b3050; padding: 6px;
+    border-radius: 10px; user-select: none;
+  }
+  .row { display: flex; }
+  .cell {
+    width: 48px; height: 48px; margin: 3px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: bold;
+    background: #3d4470; border-radius: 8px;
+    cursor: pointer;
+    transition: background .15s, transform .1s;
+animation: pop 0.35s ease;
+  }
+  .cell:hover { transform: scale(1.07); }
+  .cell.selected { background: #ffd166; color: #222; }
+  .cell.found { color: #fff; cursor: default; }
+  .cell.found:hover { transform: none; }
+
+  #words { margin: 12px 0; min-height: 30px; }
+  .word {
+    display: inline-block; padding: 4px 10px; margin: 3px;
+    border-radius: 6px; background: #3d4470;
+    font-size: 14px; letter-spacing: 1px;
+  }
+  .word.done { color: #fff; text-decoration: line-through; opacity: .9; }
+
+  #message { min-height: 22px; margin: 10px 0; font-size: 15px; color: #9fd3ff; }
+
+  button {
+    padding: 10px 18px; margin: 4px;
+    font-size: 15px; border: none; border-radius: 8px;
+    background: #4f8cff; color: #fff; cursor: pointer;
+  }
+  button:hover { background: #3a76e8; }
+  #resetBtn { background: #555c85; }
+  #resetBtn:hover { background: #454b6e; }
+
+/* Светлая тема — включается классом .light на <body> */
+body.light {
+  background: #f0f2f7;
+  color: #222;
+}
+body.light .stats {
+  background: #e2e6f0;
+}
+body.light .stats b {
+  color: #d17a00;
+}
+body.light #board {
+  background: #e2e6f0;
+}
+body.light .cell {
+  background: #cfd6e8;
+  color: #222;
+}
+body.light .cell.selected {
+  background: #ffd166;
+  color: #222;
+}
+body.light .cell.found {
+  color: #fff;
+}
+body.light .word {
+  background: #cfd6e8;
+  color: #222;
+}
+body.light #message {
+  color: #1a5fb4;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.cell.wrong {
+  animation: shake 0.3s;
+  background: #e05252 !important;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25%      { transform: translateX(-5px); }
+  75%      { transform: translateX(5px); }
+}
+
+#progress {
+  height: 10px;
+  background: #3d4470;
+  border-radius: 5px;
+  margin: 0 0 12px;
+  overflow: hidden;
+}
+#progressFill {
+  height: 100%;
+  width: 0;
+  background: #4f8cff;
+  border-radius: 5px;
+  transition: width 0.3s ease;
+}
+body.light #progress {
+  background: #cfd6e8;
+}
+
+@media (max-width: 420px) {
+  body {
+    padding: 10px;
+  }
+  h1 {
+    font-size: 18px;
+  }
+  .cell {
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+    margin: 2px;
+  }
+  .stats {
+    font-size: 13px;
+    padding: 8px;
+  }
+  button {
+    padding: 8px 14px;
+    font-size: 14px;
+  }
+}
+
+.cell.fog {
+  background: #1a1d2e;
+  color: #666;
+  cursor: help;
+  animation: fog-pulse 2s infinite alternate;
+}
+@keyframes fog-pulse {
+  from { opacity: 0.7; }
+  to   { opacity: 1;   }
+}
+
+</style>
+</head>
+<body>
+<div class="game">
+  <h1>Угадай слово</h1>
+
+ <div class="stats">
+  <div>Очки: <b id="score">0</b></div>
+  <div>Жизни: <b id="lives">❤️❤️❤️</b></div>
+  <div>Время: <b id="time">60</b></div>
+</div>
+
+<div id="progress">
+  <div id="progressFill"></div>
+</div>
+
+  <div id="board"></div>
+  <div id="words"></div>
+  <div id="message"></div>
+<div id="bonus" style="min-height:20px;color:#ffd166;font-size:14px;"></div>
+<button id="themeBtn">🌙 Тема</button>
+<button id="checkBtn">Проверить слово</button>
+<button id="resetBtn">Заново</button>
+<button id="soundBtn">🔊 Звук</button>
+
+</div>
+
+<script>
+/* ---------- 1. ДАННЫЕ ИГРЫ ---------- */
+const ROWS = 6;
+const COLS = 6;
+
+// Таблица букв. Слова спрятаны по горизонтали и вертикали.
+const grid = [
+  ['К','О','Т','Л','Е','С'],
+  ['Д','Ы','В','А','П','С'],
+  ['О','Ж','З','И','Б','О'],
+  ['М','Р','Е','К','А','Н'],
+  ['Ь','У','Ф','Ц','Ч','Ш'],
+  ['Э','Ю','Я','Ъ','Ё','Щ']
+];
+
+const WORDS = ['КОТ', 'ЛЕС', 'ДОМ', 'РЕКА', 'СОН'];
+const MAX_LIVES = 3;
+const GAME_TIME = 60;
+
+let foundWords = [];   // [{ word, cells:[{r,c}], color }]
+let selection  = [];   // [{ r, c }]
+let score = 0;
+let lives = MAX_LIVES;
+let gameOver = false;
+let doublePoints = false;
+let soundOn = true;
+let fogCells = [];
+let bonusCell = null;
+
+let cellEls = [];      // cellEls[r][c] — DOM-элемент клетки
+
+/* ---------- переменные таймера ---------- */
+let timeLeft = GAME_TIME;  // сколько секунд осталось
+let timerId = null;        // id интервала, чтобы его можно было остановить
+let eventTimerId = null;
+
+/* ---------- 2. ЗАПУСК / СБРОС ---------- */
+function startGame() {
+  foundWords = [];
+  selection = [];
+  score = 0;
+  lives = MAX_LIVES;
+  gameOver = false;
+ doublePoints = false;
+fogCells = [];
+
+  buildBoard();
+  render();
+startTimer();
+const bonusEl = document.getElementById('bonus');
+if (bonusEl) {
+  bonusEl.textContent = doublePoints ? '💎 Двойные очки активны!' : '';
+}
+startRandomEvents(); 
+  setMessage('Найди все слова в таблице!');
+}
+
+/* ---------- 3. ПОСТРОЕНИЕ ТАБЛИЦЫ ---------- */
+function buildBoard() {
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+  cellEls = [];
+
+  for (let r = 0; r < ROWS; r++) {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'row';
+    cellEls[r] = [];
+
+    for (let c = 0; c < COLS; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.textContent = grid[r][c];
+      cell.addEventListener('click', () => onCellClick(r, c));
+      rowEl.appendChild(cell);
+      cellEls[r][c] = cell;
+    }
+    board.appendChild(rowEl);
+  }
+}
+
+/* ---------- 4. КЛИК ПО КЛЕТКЕ ---------- */
+function onCellClick(r, c) {
+  if (gameOver) return;
+
+  // по найденным клеткам кликать нельзя
+  const isFound = foundWords.some(fw =>
+    fw.cells.some(p => p.r === r && p.c === c));
+  if (isFound) return;
+
+  // если клетка уже выбрана — снимаем выделение (только последнюю)
+  const idx = selection.findIndex(p => p.r === r && p.c === c);
+  if (idx !== -1) {
+    if (idx === selection.length - 1) selection.pop();
+    render();
+    return;
+  }
+
+  // проверяем, можно ли добавить клетку к цепочке
+  if (canSelect(r, c)) {
+playSound('click');
+    selection.push({ r, c });
+    render();
+  }
+}
+
+// Клетку можно добавить, если она соседняя и вся цепочка
+// лежит в одной строке ИЛИ в одном столбце.
+function canSelect(r, c) {
+  if (selection.length === 0) return true;
+
+  const last = selection[selection.length - 1];
+  const isNeighbour = Math.abs(last.r - r) + Math.abs(last.c - c) === 1;
+  if (!isNeighbour) return false;
+
+  const sameRow = selection.every(p => p.r === r);
+  const sameCol = selection.every(p => p.c === c);
+  return sameRow || sameCol;
+}
+
+/* ---------- 5. ПРОВЕРКА СЛОВА ---------- */
+function checkWord() {
+  if (gameOver) return;
+
+  if (selection.length < 2) {
+    setMessage('Выбери хотя бы две буквы подряд.');
+    return;
+  }
+
+  // собираем слово из выбранных букв
+  const word = selection.map(p => grid[p.r][p.c]).join('');
+
+  if (WORDS.includes(word) && !foundWords.some(f => f.word === word)) {
+playSound('correct');
+    // ───── ПРАВИЛЬНО ─────
+    const color = 'hsl(' + Math.floor(Math.random() * 360) + ',70%,60%)';
+    foundWords.push({ word: word, cells: selection.slice(), color: color });
+
+    score = score + (doublePoints ? 2 : 1);
+    doublePoints = false;
+
+    selection = [];
+    render();
+
+    if (foundWords.length === WORDS.length) {
+      gameOver = true;
+      stopTimer();
+      stopRandomEvents();
+playSound('win');
+      setMessage('🎉 Победа! Все слова найдены!');
+    } else {
+      setMessage('Верно! +1 очко');
+    }
+
+ } else {
+  // ───── ОШИБКА ─────
+  playSound('wrong');
+  lives = lives - 1;
+
+  if (lives === 1) {
+    applyFog();
+    setMessage('👻 Туман! Запомни буквы!');
+  }
+
+  const wrongCells = selection.slice();
+  selection = [];
+  render();
+
+  wrongCells.forEach(p => cellEls[p.r][p.c].classList.add('wrong'));
+  setTimeout(() => {
+    wrongCells.forEach(p => cellEls[p.r][p.c].classList.remove('wrong'));
+  }, 300);
+
+  if (lives <= 0) {
+    gameOver = true;
+    stopTimer();
+    stopRandomEvents();
+    playSound('lose');
+    setMessage('💀 Game Over! Жизни закончились.');
+  } else if (lives !== 1) {
+    setMessage('Неверно. Осталось жизней: ' + lives);
+  }
+}
+}
+function render() {
+  // клетки
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const el = cellEls[r][c];
+      el.className = 'cell';
+      el.style.background = '';
+
+      const fw = foundWords.find(f =>
+        f.cells.some(p => p.r === r && p.c === c));
+
+      if (fw) {
+        el.style.background = fw.color;
+        el.classList.add('found');
+      } else if (selection.some(p => p.r === r && p.c === c)) {
+        el.classList.add('selected');
+      }
+
+    el.textContent = grid[r][c];
+
+      // туман — перекрывает всё остальное
+      if (fogCells.some(p => p.r === r && p.c === c)) {
+        el.classList.add('fog');
+        el.textContent = '?';
+      }
+    }
+  }
+  // счёт и жизни
+  document.getElementById('score').textContent = score;
+  document.getElementById('lives').textContent = '❤️'.repeat(lives);
+
+  // список слов
+  const wordsBox = document.getElementById('words');
+  wordsBox.innerHTML = '';
+  WORDS.forEach(w => {
+    const span = document.createElement('span');
+    span.className = 'word';
+    span.textContent = w;
+    const fw = foundWords.find(f => f.word === w);
+    if (fw) {
+      span.classList.add('done');
+      span.style.background = fw.color;
+    }
+    wordsBox.appendChild(span);
+  });
+
+  // прогресс-бар
+  const percent = (foundWords.length / WORDS.length) * 100;
+  const fill = document.getElementById('progressFill');
+  if (fill) fill.style.width = percent + '%';
+}                                            // ← закрывает render()
+
+function setMessage(text) {
+  document.getElementById('message').textContent = text;
+}
+
+/* ---------- 6.5. ТАЙМЕР ---------- */
+function startTimer() {
+  stopTimer();
+  timeLeft = GAME_TIME;
+  timerId = setInterval(() => {
+    timeLeft = timeLeft - 1;
+    document.getElementById('time').textContent = timeLeft;
+    if (timeLeft <= 0) {
+      stopTimer();
+      gameOver = true;
+playSound('lose');
+      setMessage('⏰ Время вышло! Game Over.');
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  if (timerId !== null) {
+    clearInterval(timerId);
+    timerId = null;
+  }
+}
+
+/* ---------- 6.6. СЛУЧАЙНЫЕ СОБЫТИЯ ---------- */
+function triggerRandomEvent() {
+  if (gameOver) return;              // игра кончилась — ничего не делаем
+
+  const roll = Math.floor(Math.random() * 3);   // 0, 1 или 2
+
+  if (roll === 0) {
+    // 🎁 Бонус: +1 жизнь (но не больше 5)
+    lives = Math.min(lives + 1, 5);
+if (lives >= 2) clearFog();
+    setMessage('🎁 Бонус! +1 жизнь');
+  } 
+else if (roll === 1) {
+    // ⚡ Ускорение: −10 секунд
+    timeLeft = Math.max(timeLeft - 10, 1);
+    setMessage('⚡ Ускорение! −10 секунд');
+  } else {
+    // 💎 Двойные очки за следующее слово
+    doublePoints = true;
+    setMessage('💎 Двойные очки за следующее слово!');
+  }
+  render();
+}
+
+function startRandomEvents() {
+  stopRandomEvents();
+  eventTimerId = setInterval(triggerRandomEvent, 15000);   // раз в 15 секунд
+}
+
+function stopRandomEvents() {
+  if (eventTimerId !== null) {
+    clearInterval(eventTimerId);
+    eventTimerId = null;
+  }
+}
+
+/* ---------- 6.7. ЗВУК ---------- */
+function playSound(type) {
+if (!soundOn) return;
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+
+  // настройки для разных событий
+  if (type === 'correct') {
+    // короткий приятный "блип" вверх
+    osc.frequency.setValueAtTime(600, ctx.currentTime);
+    osc.frequency.setValueAtTime(900, ctx.currentTime + 0.1);
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.25);
+  } else if (type === 'wrong') {
+    // низкий "бз-з-з"
+    osc.frequency.setValueAtTime(200, ctx.currentTime);
+    osc.frequency.setValueAtTime(150, ctx.currentTime + 0.15);
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.3);
+  } else if (type === 'win') {
+    // весёлая трель
+    osc.frequency.setValueAtTime(523, ctx.currentTime);        // C5
+    osc.frequency.setValueAtTime(659, ctx.currentTime + 0.15); // E5
+    osc.frequency.setValueAtTime(784, ctx.currentTime + 0.3);  // G5
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.55);
+  } else if (type === 'lose') {
+    // грустный спуск
+    osc.frequency.setValueAtTime(400, ctx.currentTime);
+    osc.frequency.setValueAtTime(300, ctx.currentTime + 0.2);
+    osc.frequency.setValueAtTime(200, ctx.currentTime + 0.4);
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.65);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.65);
+  } else if (type === 'click') {
+    // лёгкий "тик" при клике
+    osc.frequency.setValueAtTime(800, ctx.currentTime);
+    gain.gain.setValueAtTime(0.06, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.06);
+  }
+}
+
+//* ---------- 6.9. ТУМАН ---------- */
+function applyFog() {
+  fogCells = [];
+  let tries = 0;
+
+  while (fogCells.length < 8 && tries < 100) {
+    const r = Math.floor(Math.random() * ROWS);
+    const c = Math.floor(Math.random() * COLS);
+    tries = tries + 1;
+
+    const isFound = foundWords.some(fw =>
+      fw.cells.some(p => p.r === r && p.c === c));
+    if (isFound) continue;
+
+    const already = fogCells.some(p => p.r === r && p.c === c);
+    if (already) continue;
+
+    fogCells.push({ r: r, c: c });
+  }
+}
+
+function clearFog() {
+  fogCells = [];
+}
+
+/* ---------- 7. КНОПКИ И СТАРТ ---------- */
+document.getElementById('checkBtn').addEventListener('click', checkWord);
+document.getElementById('resetBtn').addEventListener('click', startGame);
+
+document.getElementById('themeBtn').addEventListener('click', () => {
+  document.body.classList.toggle('light');
+});
+
+document.getElementById('soundBtn').addEventListener('click', (e) => {
+  soundOn = !soundOn;
+  e.target.textContent = soundOn ? '🔊 Звук' : '🔇 Звук';
+});
+
+startGame();
+</script>
+</body>
+</html>

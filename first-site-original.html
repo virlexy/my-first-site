@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Александра Витальевна — Портфолио</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
+<style>
+  /* ===== CSS ===== */
+  :root {
+    --bg: #DAC8B5;
+    --bg-alt: #EBE1E8;
+    --text: #56271C;
+    --text-muted: #633F37;
+    --accent: #B96F7A;
+    --accent-2: #9FA674;
+    --card: #E8DDCF;
+    --border: #C8B9A8;
+    --shadow: 0 6px 18px rgba(86, 62, 50, 0.09);
+  }
+
+  [data-theme="dark"] {
+    --bg: #241D1A;
+    --bg-alt: #2E2521;
+    --text: #E8DDCF;
+    --text-muted: #BEB0A3;
+    --accent: #8A5C4E;
+    --accent-2: #9DAA70;
+    --card: #382D28;
+    --border: #594940		;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    transition: background 0.4s ease, color 0.4s ease;
+    overflow-x: hidden;
+  }
+
+  /* ===== Навигация ===== */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 32px;
+    background: color-mix(in srgb, var(--bg) 80%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index: 100;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-weight: 700;
+    font-size: 18px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .nav-actions { display: flex; gap: 10px; align-items: center; }
+
+  .theme-btn {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 18px;
+    display: grid;
+    place-items: center;
+    transition: transform 0.3s ease, background 0.3s;
+  }
+
+  .theme-btn:hover { transform: rotate(20deg) scale(1.08); }
+
+  /* ===== Первый экран ===== */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 120px 24px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: "";
+    position: absolute;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+    opacity: 0.25;
+    top: -100px; left: -100px;
+    filter: blur(60px);
+    animation: float 12s ease-in-out infinite;
+  }
+
+  .hero::after {
+    content: "";
+    position: absolute;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, var(--accent-2) 0%, transparent 70%);
+    opacity: 0.2;
+    bottom: -150px; right: -100px;
+    filter: blur(60px);
+    animation: float 14s ease-in-out infinite reverse;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(40px, 40px); }
+  }
+
+  .hero-content { position: relative; z-index: 1; max-width: 800px; }
+  .hero-photo {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center 30%;
+    display: block;
+    margin: 0 auto 28px;
+    border: 4px solid var(--card);
+    box-shadow: 0 12px 32px color-mix(in srgb, var(--accent) 35%, transparent);
+    animation: fadeIn 0.8s ease both;
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+    cursor: pointer;
+  }
+
+  .hero-photo:hover {
+  transform: scale(1.05);
+  box-shadow: 0 18px 42px color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+  .badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 24px;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .hero h1 {
+    font-size: clamp(38px, 8vw, 72px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    animation: fadeUp 0.8s ease 0.1s both;
+  }
+
+  .hero h1 span {
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .hero .subtitle {
+    font-size: clamp(18px, 3vw, 24px);
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    animation: fadeUp 0.8s ease 0.2s both;
+  }
+
+  .hero .about-short {
+    color: var(--text-muted);
+    font-size: 17px;
+    max-width: 620px;
+    margin: 0 auto 36px;
+    animation: fadeUp 0.8s ease 0.3s both;
+  }
+
+  .hero-buttons {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeUp 0.8s ease 0.4s both;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 28px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    text-decoration: none;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: white;
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+
+  .btn-ghost {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover { transform: translateY(-3px); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+  /* ===== Общие секции ===== */
+  section {
+    padding: 90px 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-title {
+    font-size: clamp(28px, 5vw, 40px);
+    font-weight: 800;
+    text-align: center;
+    margin-bottom: 12px;
+    letter-spacing: -0.01em;
+  }
+
+  .section-sub {
+    text-align: center;
+    color: var(--text-muted);
+    margin-bottom: 48px;
+    font-size: 17px;
+  }
+
+  /* ===== Обо мне ===== */
+  .about-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px;
+    box-shadow: var(--shadow);
+    font-size: 17px;
+    color: var(--text-muted);
+    line-height: 1.8;
+    max-width: 800px;
+    margin: 0 auto;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .about-box.visible { opacity: 1; transform: translateY(0); }
+
+  .about-box::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: linear-gradient(180deg, var(--accent), var(--accent-2));
+  }
+
+  .about-box strong { color: var(--text); }
+
+  /* ===== Что хочу создавать ===== */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+    margin-top: 12px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px 28px;
+    box-shadow: var(--shadow);
+    transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s;
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  .card.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .card:hover {
+    transform: translateY(-8px);
+    border-color: var(--accent);
+    box-shadow: 0 20px 40px color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+
+  .card-icon {
+    width: 56px; height: 56px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    font-size: 26px;
+    margin-bottom: 20px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: white;
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+
+  .card h3 {
+    font-size: 20px;
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+
+  .card p { color: var(--text-muted); font-size: 15px; }
+
+  /* ===== Проекты ===== */
+  .project-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    max-width: 600px;
+    margin: 0 auto;
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  .project-card.visible { opacity: 1; transform: translateY(0); }
+
+  .project-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+
+  .project-cover {
+    height: 180px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid;
+    place-items: center;
+    font-size: 56px;
+    color: white;
+  }
+
+  .project-body { padding: 26px 28px 30px; }
+
+  .project-body h3 { font-size: 22px; margin-bottom: 8px; }
+
+  .project-body p { color: var(--text-muted); font-size: 15px; margin-bottom: 16px; }
+
+  .tag {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+    margin-right: 6px;
+  }
+
+  /* ===== Контакты ===== */
+  .contacts {
+    text-align: center;
+  }
+
+  .contacts-list {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+  }
+
+  .contact-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 24px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 500;
+    transition: transform 0.25s ease, border-color 0.25s, color 0.25s;
+  }
+
+  .contact-link:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  footer {
+    text-align: center;
+    padding: 40px 24px;
+    color: var(--text-muted);
+    font-size: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ===== Адаптив ===== */
+  @media (max-width: 640px) {
+    nav { padding: 12px 18px; }
+    .logo { font-size: 16px; }
+    section { padding: 70px 18px; }
+    .about-box { padding: 26px; }
+    .card { padding: 26px 22px; }
+    .hero-buttons { flex-direction: column; align-items: stretch; }
+    .btn { justify-content: center; } 
+    .hero-photo { width: 160px; height: 160px; margin-bottom: 22px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ НАВИГАЦИЯ ============ -->
+<nav>
+  <div class="logo">Александра Мохова</div>
+  <div class="nav-actions">
+    <button class="theme-btn" id="themeToggle" aria-label="Переключить тему">🌙</button>
+  </div>
+</nav>
+
+<!-- ============ ПЕРВЫЙ ЭКРАН ============ -->
+<header class="hero">
+<img src="photo.jpg" alt="Александра Мохова" class="hero-photo">
+  <div class="hero-content">
+    <div class="badge">✦ Портфолио</div>
+    <h1>Привет, я <span>Александра Мохова</span></h1>
+    <p class="subtitle">AI | Web Development | Creative Technology</p>
+    <p class="about-short">
+      Начинающий AI-специалист, который превращает интерес к технологиям в реальные проекты
+    </p>
+    <div class="hero-buttons">
+      <button class="btn btn-primary" id="projectsBtn">Мои проекты →</button>
+      <a href="#contacts" class="btn btn-ghost">Связаться со мной</a>
+    </div>
+  </div>
+</header>
+
+<!-- ============ ОБО МНЕ ============ -->
+<section id="about">
+  <h2 class="section-title">Обо мне</h2>
+  <p class="section-sub">Немного о том, кто я и чем живу</p>
+  <div class="about-box">
+    Меня зовут <strong>Саша</strong>, и я начинающий специалист в сфере искусcтвенного интеллекта и современных цифровых технологий. Изучаю возможности ИИ, работаю с нейросетями и постепенно развиваю навыки в области разработки и цифровых решений. Для меня важны любознательность, системный подход и желание становиться лучше с каждым новым проектом.
+  </div>
+</section>
+
+<!-- ============ ЧТО Я ХОЧУ НАУЧИТЬСЯ СОЗДАВАТЬ ============ -->
+<section id="skills">
+  <h2 class="section-title">Что я хочу научиться создавать</h2>
+  <p class="section-sub">Направления, которые меня вдохновляют</p>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon">🌐</div>
+      <h3>AI + веб-разработка</h3>
+      <p>Создание современных сайтов и веб-приложений с интеграцией искусственного интеллекта, интерактивными функциями и персонализированным опытом.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎨</div>
+      <h3>Генеративный ИИ</h3>
+      <p>Создание текстов, изображений, видео и других материалов с использованием современных генеративных моделей.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🦾</div>
+      <h3>Собственные AI-продукты</h3>
+      <p>Разработка цифровых продуктов, объединяющих искусственный интеллект, программирование и современный дизайн для решения реальных задач.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ МОИ ПРОЕКТЫ ============ -->
+<section id="projects">
+  <h2 class="section-title">Реализованные идеи</h2>
+  <p class="section-sub">То, что я уже сделала своими руками</p>
+
+  <div class="project-card">
+    <div class="project-cover">🐾</div>
+    <div class="project-body">
+      <h3>Мой первый сайт</h3>
+      <p>Персональная страница-портфолио, созданная с нуля на HTML, CSS и JavaScript. Адаптивный дизайн, тёмная тема и плавные анимации.</p>
+      <span class="tag">HTML</span>
+      <span class="tag">CSS</span>
+      <span class="tag">JavaScript</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ КОНТАКТЫ ============ -->
+<section id="contacts" class="contacts">
+  <h2 class="section-title">Контакты</h2>
+  <p class="section-sub">Буду рада знакомству и новым идеям</p>
+  <div class="contacts-list">
+<a href="mailto:moxova.alya@mail.com" class="contact-link">✉️ moxova.alya@mail.com</a>
+<a href="https://t.me/virlexy" target="_blank" class="contact-link">💬 virlexy</a>
+    <a href="https://github.com/virlexy" target="_blank" class="contact-link">🐙 GitHub</a>
+  </div>
+</section>
+
+<footer>
+  © <span id="year"></span> Александра Мохова. Сделано с ❤️ на HTML, CSS и JavaScript.
+</footer>
+
+<script>
+  /* ============ JAVASCRIPT ============ */
+
+  // 1. Переключение темы
+  const themeToggle = document.getElementById('themeToggle');
+  const savedTheme = localStorage.getItem('theme') || 'light';
+  document.documentElement.setAttribute('data-theme', savedTheme);
+  themeToggle.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+
+  themeToggle.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    themeToggle.textContent = next === 'dark' ? '☀️' : '🌙';
+    localStorage.setItem('theme', next);
+  });
+
+  // 2. Кнопка "Мои проекты" — плавная прокрутка
+  document.getElementById('projectsBtn').addEventListener('click', () => {
+    document.getElementById('projects').scrollIntoView({ behavior: 'smooth' });
+  });
+
+  // 3. Анимация появления блоков при прокрутке
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 100);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.card, .about-box, .project-card')
+    .forEach(el => observer.observe(el));
+// 4. Автоматический год в футере
+document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>
